@@ -1,0 +1,1431 @@
+<!DOCTYPE html>
+<html lang="bn">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>BCS প্রিলিমিনারি — স্টাডি প্ল্যানার</title>
+<meta name="theme-color" content="#2E6F4E">
+<meta name="mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-status-bar-style" content="default">
+<meta name="apple-mobile-web-app-title" content="BCS Planner">
+<link rel="manifest" id="manifestLink">
+<link rel="apple-touch-icon" id="appleIcon">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Noto+Serif+Bengali:wght@400;500;600;700;800&family=Noto+Sans+Bengali:wght@400;500;600;700;800&family=Baloo+Da+2:wght@500;600;700;800&display=swap" rel="stylesheet">
+<script>
+(function(){
+  var iconSvg = '<svg xmlns="http://www.w3.org/2000/svg" width="512" height="512"><rect width="512" height="512" rx="96" fill="#2E6F4E"/><text x="50%" y="58%" font-size="280" text-anchor="middle" dominant-baseline="middle">🎯</text></svg>';
+  var iconUrl = 'data:image/svg+xml,' + encodeURIComponent(iconSvg);
+  document.getElementById('appleIcon').href = iconUrl;
+  var manifest = {
+    name: "BCS প্রিলিমিনারি স্টাডি প্ল্যানার",
+    short_name: "BCS Planner",
+    start_url: ".",
+    display: "standalone",
+    background_color: "#F6F3EC",
+    theme_color: "#2E6F4E",
+    icons: [{src: iconUrl, sizes: "512x512", type: "image/svg+xml"}]
+  };
+  var blob = new Blob([JSON.stringify(manifest)], {type:'application/json'});
+  document.getElementById('manifestLink').href = URL.createObjectURL(blob);
+})();
+</script>
+<style>
+:root{
+  --bg:#F6F3EC; --bg-panel:#FFFFFF; --ink:#1F2418; --ink-soft:#5C6152;
+  --line:#E4DFD1; --accent:#2E6F4E; --accent-soft:#DCEEE2; --gold:#C08A2E;
+  --danger:#C0473A; --danger-soft:#F6E1DD; --radius:14px;
+  --shadow:0 1px 2px rgba(31,36,24,.06), 0 8px 24px rgba(31,36,24,.05);
+}
+[data-theme="dark"]{
+  --bg:#161A13; --bg-panel:#1E241A; --ink:#EDEFE6; --ink-soft:#A7AE9A;
+  --line:#2E3527; --accent:#63C48C; --accent-soft:#25352A; --gold:#E0AE55;
+  --danger:#E38477; --danger-soft:#3A2420;
+  --shadow:0 1px 2px rgba(0,0,0,.3), 0 8px 24px rgba(0,0,0,.35);
+}
+*{box-sizing:border-box}
+body{margin:0;background:var(--bg);color:var(--ink);font-family:'Noto Serif Bengali','Noto Sans Bengali','Segoe UI',serif;transition:background .25s,color .25s;}
+h1,h2,h3,.brand,.num{font-family:'Baloo Da 2','Noto Serif Bengali',sans-serif;}
+.wrap{max-width:1080px;margin:0 auto;padding:18px 16px 80px;}
+.topbar{display:flex;align-items:center;justify-content:space-between;gap:12px;padding:14px 4px 18px;}
+.brand{font-size:20px;font-weight:800;color:var(--accent);display:flex;align-items:center;gap:8px;}
+.brand small{font-family:'Noto Sans Bengali';font-weight:500;color:var(--ink-soft);font-size:12.5px;display:block;}
+.theme-btn{border:1px solid var(--line);background:var(--bg-panel);color:var(--ink);border-radius:999px;padding:8px 14px;font-size:13px;cursor:pointer;box-shadow:var(--shadow);}
+.tabs{display:flex;gap:6px;overflow-x:auto;padding:4px 2px 14px;scrollbar-width:thin;}
+.tab-btn{flex:none;border:1px solid var(--line);background:var(--bg-panel);color:var(--ink-soft);padding:9px 16px;border-radius:999px;font-size:13.5px;font-weight:600;cursor:pointer;white-space:nowrap;transition:.15s;}
+.tab-btn.active{background:var(--accent);border-color:var(--accent);color:#fff;}
+.card{background:var(--bg-panel);border:1px solid var(--line);border-radius:var(--radius);padding:18px;margin-bottom:16px;box-shadow:var(--shadow);}
+.card h2{font-size:16px;margin:0 0 4px;display:flex;align-items:center;gap:8px;}
+.card .sub{color:var(--ink-soft);font-size:12.5px;margin:0 0 14px;}
+.grid{display:grid;gap:12px;}
+.grid.cols-4{grid-template-columns:repeat(4,1fr);}
+.grid.cols-3{grid-template-columns:repeat(3,1fr);}
+.grid.cols-2{grid-template-columns:repeat(2,1fr);}
+@media(max-width:760px){.grid.cols-4{grid-template-columns:repeat(2,1fr);}.grid.cols-3{grid-template-columns:repeat(2,1fr);}.grid.cols-2{grid-template-columns:1fr;}}
+.stat{background:var(--accent-soft);border-radius:12px;padding:12px 14px;}
+.stat .num{font-size:24px;font-weight:800;color:var(--accent);line-height:1.1;}
+.stat .lbl{font-size:12px;color:var(--ink-soft);margin-top:2px;}
+.pill{display:inline-block;padding:2px 10px;border-radius:999px;font-size:11.5px;font-weight:700;color:#fff;}
+.today-box{border-radius:12px;padding:16px;background:linear-gradient(135deg,var(--accent),#1f5238);color:#fff;}
+.today-box .date{font-size:13px;opacity:.85;}
+.today-box .subjects{font-size:17px;font-weight:700;margin-top:6px;line-height:1.5;}
+.today-box .chips{display:flex;gap:8px;margin-top:10px;flex-wrap:wrap;}
+.chip{background:rgba(255,255,255,.18);border-radius:999px;padding:5px 12px;font-size:12.5px;}
+table{width:100%;border-collapse:collapse;font-size:13.5px;}
+th,td{padding:9px 8px;text-align:left;border-bottom:1px solid var(--line);}
+th{color:var(--ink-soft);font-weight:600;font-size:12.5px;}
+tr:last-child td{border-bottom:none;}
+input[type=date],input[type=number],input[type=text],select,textarea{
+  font-family:inherit;border:1px solid var(--line);background:var(--bg);color:var(--ink);
+  border-radius:8px;padding:7px 10px;font-size:13.5px;width:100%;
+}
+textarea{resize:vertical;min-height:44px;}
+label{font-size:12.5px;color:var(--ink-soft);display:block;margin-bottom:4px;}
+.field{margin-bottom:10px;}
+.btn{border:none;background:var(--accent);color:#fff;padding:9px 18px;border-radius:9px;font-weight:700;font-size:13.5px;cursor:pointer;}
+.btn.secondary{background:var(--bg-panel);color:var(--accent);border:1px solid var(--accent);}
+.btn.ghost{background:transparent;color:var(--ink-soft);border:1px solid var(--line);}
+.btn.danger{background:var(--danger);}
+.btn:active{transform:translateY(1px);}
+.row{display:flex;gap:10px;align-items:center;flex-wrap:wrap;}
+.checkbox{width:20px;height:20px;accent-color:var(--accent);cursor:pointer;}
+.progress-outer{background:var(--accent-soft);border-radius:999px;height:9px;overflow:hidden;}
+.progress-inner{background:var(--accent);height:100%;border-radius:999px;transition:width .3s;}
+.subject-card{border:1px solid var(--line);border-radius:12px;margin-bottom:10px;overflow:hidden;}
+.subject-head{display:flex;align-items:center;justify-content:space-between;padding:12px 14px;cursor:pointer;background:var(--bg);}
+.subject-head .left{display:flex;align-items:center;gap:10px;}
+.dot{width:11px;height:11px;border-radius:50%;flex:none;}
+.subject-head .pct{font-size:12.5px;color:var(--ink-soft);font-weight:700;}
+.topic-list{padding:4px 14px 12px;display:none;}
+.topic-list.open{display:block;}
+.topic-row{display:flex;align-items:center;gap:10px;padding:7px 0;border-bottom:1px dashed var(--line);}
+.topic-row:last-child{border-bottom:none;}
+.topic-row .tname{flex:1;font-size:13.5px;}
+.topic-row .tname.done{text-decoration:line-through;color:var(--ink-soft);}
+.conf-select{width:100px;font-size:12px;padding:5px 6px;}
+.conf-low{outline:2px solid var(--danger);background:var(--danger-soft);}
+.search-box{margin-bottom:12px;}
+.milestone-row{display:grid;grid-template-columns:1.6fr 1fr .8fr .6fr;gap:10px;align-items:center;padding:9px 0;border-bottom:1px solid var(--line);}
+@media(max-width:700px){.milestone-row{grid-template-columns:1fr;gap:6px;}}
+.status-badge{font-size:11.5px;font-weight:700;padding:3px 9px;border-radius:999px;text-align:center;}
+.status-done{background:var(--accent-soft);color:var(--accent);}
+.status-overdue{background:var(--danger-soft);color:var(--danger);}
+.status-upcoming{background:var(--bg);color:var(--ink-soft);border:1px solid var(--line);}
+.month-row{display:flex;align-items:center;gap:12px;padding:8px 0;}
+.month-row .mname{width:120px;font-size:13px;font-weight:600;flex:none;}
+.month-row .bar{flex:1;}
+.month-row .mpct{width:44px;text-align:right;font-size:12.5px;color:var(--ink-soft);font-weight:700;}
+.day-tag{font-size:11px;font-weight:700;padding:2px 8px;border-radius:999px;}
+.footer-note{text-align:center;color:var(--ink-soft);font-size:12px;margin-top:24px;line-height:1.7;}
+.tracker-form .grid{margin-bottom:6px;}
+.check-line{display:flex;align-items:center;gap:8px;background:var(--bg);border:1px solid var(--line);border-radius:9px;padding:8px 10px;}
+.check-line label{margin:0;font-size:13px;color:var(--ink);flex:1;}
+.hist-table td, .hist-table th{white-space:nowrap;}
+.hist-wrap{overflow-x:auto;}
+.streak-flame{font-size:22px;}
+.empty{color:var(--ink-soft);font-size:13px;text-align:center;padding:18px 0;}
+.toast{position:fixed;bottom:18px;left:50%;transform:translateX(-50%);background:var(--ink);color:var(--bg);
+  padding:9px 18px;border-radius:999px;font-size:13px;opacity:0;pointer-events:none;transition:opacity .25s;z-index:50;}
+.toast.show{opacity:1;}
+.import-export{display:flex;gap:10px;flex-wrap:wrap;}
+
+/* ---- Badges ---- */
+.badge-hero{display:flex;align-items:center;gap:14px;background:linear-gradient(135deg,var(--gold),#8a6420);color:#fff;border-radius:12px;padding:16px;}
+.badge-hero .bicon{font-size:38px;line-height:1;}
+.badge-hero .btxt .blabel{font-size:16px;font-weight:800;}
+.badge-hero .btxt .bnext{font-size:12px;opacity:.9;margin-top:3px;}
+.badge-grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(96px,1fr));gap:10px;margin-top:14px;}
+.badge-item{text-align:center;border:1px solid var(--line);border-radius:12px;padding:10px 6px;background:var(--bg);}
+.badge-item.locked{opacity:.35;filter:grayscale(1);}
+.badge-item.earned{border-color:var(--gold);background:var(--accent-soft);}
+.badge-item .icon{font-size:24px;}
+.badge-item .lbl{font-size:11px;color:var(--ink-soft);margin-top:4px;line-height:1.3;}
+.badge-item .req{font-size:10px;color:var(--ink-soft);opacity:.8;}
+
+/* ---- Energy trend ---- */
+.energy-row{display:flex;align-items:flex-end;gap:10px;height:120px;padding:10px 4px 0;}
+.energy-col{flex:1;display:flex;flex-direction:column;align-items:center;justify-content:flex-end;height:100%;}
+.energy-bar{width:100%;max-width:34px;border-radius:6px 6px 3px 3px;background:var(--line);transition:height .3s;}
+.energy-bar.lvl-1{background:var(--danger);}
+.energy-bar.lvl-2{background:var(--gold);}
+.energy-bar.lvl-3{background:var(--accent);}
+.energy-col .edate{font-size:10.5px;color:var(--ink-soft);margin-top:6px;text-align:center;}
+.energy-col .eicon{font-size:13px;margin-top:2px;}
+.energy-select-row{display:flex;gap:8px;flex-wrap:wrap;margin-top:6px;}
+.energy-opt{border:1px solid var(--line);background:var(--bg);border-radius:9px;padding:8px 14px;font-size:13px;cursor:pointer;flex:1;text-align:center;min-width:80px;}
+.energy-opt.selected{border-color:var(--accent);background:var(--accent-soft);color:var(--accent);font-weight:700;}
+
+/* ---- Revision priority ---- */
+.priority-item{display:flex;align-items:center;justify-content:space-between;gap:10px;padding:9px 0;border-bottom:1px dashed var(--line);}
+.priority-item:last-child{border-bottom:none;}
+.priority-item .pname{font-size:13.5px;}
+.priority-item .psub{font-size:11px;color:var(--ink-soft);}
+.revision-toggle{border:1px solid var(--danger);background:var(--danger-soft);color:var(--danger);border-radius:999px;padding:8px 16px;font-size:13px;font-weight:700;cursor:pointer;white-space:nowrap;}
+.revision-toggle.active{background:var(--danger);color:#fff;}
+.search-row{display:flex;gap:8px;align-items:center;margin-bottom:12px;flex-wrap:wrap;}
+.search-row .search-box{flex:1;min-width:180px;margin-bottom:0;}
+
+/* ---- Print report ---- */
+.print-only{display:none;}
+@media print{
+  body *{visibility:hidden;}
+  .print-only, .print-only *{visibility:visible;}
+  .print-only{display:block;position:absolute;left:0;top:0;width:100%;padding:20px;}
+  .print-only h1{font-size:20px;margin-bottom:2px;}
+  .print-only h2{font-size:15px;margin:16px 0 6px;border-bottom:1px solid #999;padding-bottom:4px;}
+  .print-only table{width:100%;border-collapse:collapse;font-size:12px;}
+  .print-only td,.print-only th{border:1px solid #ccc;padding:5px 7px;text-align:left;}
+  .print-only .pmeta{font-size:12px;color:#555;margin-bottom:10px;}
+}
+
+/* ---- Daily heatmap ---- */
+.heatmap-scroll{overflow-x:auto;padding-bottom:4px;}
+.heatmap-grid{display:grid;grid-auto-flow:column;grid-template-rows:repeat(7,13px);gap:3px;width:max-content;}
+.heat-cell{width:13px;height:13px;border-radius:3px;background:var(--line);}
+.heat-cell.heat-1{background:#bfe3cc;}
+.heat-cell.heat-2{background:#7fca9c;}
+.heat-cell.heat-3{background:#3fa16b;}
+.heat-cell.heat-4{background:var(--accent);}
+[data-theme="dark"] .heat-cell.heat-1{background:#234030;}
+[data-theme="dark"] .heat-cell.heat-2{background:#2d5c40;}
+[data-theme="dark"] .heat-cell.heat-3{background:#3f8a5f;}
+.heat-legend{display:flex;align-items:center;gap:5px;font-size:11px;color:var(--ink-soft);margin-top:8px;}
+
+/* ---- Study timer ---- */
+.timer-display{text-align:center;font-size:44px;font-weight:800;font-family:'Baloo Da 2',sans-serif;color:var(--accent);letter-spacing:1px;}
+.timer-preset{padding:7px 14px;font-size:12.5px;}
+.timer-preset.active{background:var(--accent);color:#fff;border-color:var(--accent);}
+
+/* ---- Topic notes / links ---- */
+.topic-item-wrap:last-child .topic-row{border-bottom:none;}
+.note-toggle-btn{background:transparent;border:none;cursor:pointer;font-size:15px;padding:2px 4px;opacity:.45;flex:none;}
+.note-toggle-btn.has-note{opacity:1;}
+.topic-note-box{display:none;padding:2px 0 12px 30px;}
+.topic-note-box.open{display:block;}
+.topic-note-box input[type=text],.topic-note-box textarea{font-size:12.5px;margin-bottom:6px;min-height:36px;}
+
+/* ---- Reminder ---- */
+.reminder-row{display:flex;align-items:center;gap:10px;flex-wrap:wrap;}
+</style>
+</head>
+<body>
+<div class="wrap">
+  <div class="topbar">
+    <div class="brand">🎯 BCS প্রিলিমিনারি <small>স্টাডি প্ল্যানার — HTML সংস্করণ (Excel লাগবে না)</small></div>
+    <button class="theme-btn" id="themeToggle">🌙 ডার্ক মোড</button>
+  </div>
+
+  <div class="tabs" id="tabs">
+    <button class="tab-btn" data-tab="dashboard">ড্যাশবোর্ড</button>
+    <button class="tab-btn" data-tab="routine">সাপ্তাহিক রুটিন</button>
+    <button class="tab-btn" data-tab="topics">টপিক চেকলিস্ট</button>
+    <button class="tab-btn" data-tab="tracker">দৈনিক প্রগ্রেস</button>
+    <button class="tab-btn" data-tab="goals">সাপ্তাহিক লক্ষ্য</button>
+    <button class="tab-btn" data-tab="milestones">মাইলফলক</button>
+    <button class="tab-btn" data-tab="monthly">মাসিক অগ্রগতি</button>
+    <button class="tab-btn" data-tab="settings">সেটিংস</button>
+  </div>
+
+  <!-- DASHBOARD -->
+  <section id="tab-dashboard" class="tab-panel">
+    <div class="card">
+      <div class="today-box" id="todayBox"></div>
+    </div>
+    <div class="grid cols-4" id="statGrid"></div>
+    <div class="card">
+      <h2>📈 সিলেবাস শেষের প্রজেক্টেড তারিখ</h2>
+      <p class="sub">এখন পর্যন্তের গড় গতির ভিত্তিতে হিসাব করা</p>
+      <div id="projectionBox"></div>
+    </div>
+    <div class="card">
+      <h2>🏅 অর্জন ও ব্যাজ</h2>
+      <p class="sub">স্ট্রিক যত বাড়বে, তত বড় ব্যাজ আনলক হবে</p>
+      <div id="badgeHero"></div>
+      <div class="badge-grid" id="badgeGrid"></div>
+    </div>
+    <div class="card">
+      <h2>⚠️ দুর্বল বিষয় (ফোকাস দরকার)</h2>
+      <p class="sub">কম কনফিডেন্স ও কম অগ্রগতির ভিত্তিতে স্বয়ংক্রিয়ভাবে চিহ্নিত</p>
+      <div id="weakSubjects"></div>
+    </div>
+    <div class="card">
+      <h2>⏱️ সময় কম? এগুলো আগে রিভিশন দিন</h2>
+      <p class="sub">কম কনফিডেন্সের টপিকগুলো এখানে অগ্রাধিকার পেয়েছে</p>
+      <div id="priorityList"></div>
+    </div>
+    <div class="card">
+      <h2>📖 এই সপ্তাহের রুটিন</h2>
+      <p class="sub">শনি–শুক্র, বর্তমান সপ্তাহ</p>
+      <div id="weekMini"></div>
+    </div>
+  </section>
+
+  <!-- ROUTINE -->
+  <section id="tab-routine" class="tab-panel" style="display:none">
+    <div class="card">
+      <h2>🔁 প্রতিদিন চলবে</h2>
+      <p class="sub">এই দুইটা বিষয় কখনো থামবে না — প্রতিদিনের রুটিনে সবসময় থাকবে</p>
+      <div class="row"><span class="chip" style="background:var(--accent-soft);color:var(--accent)">English Grammar</span>
+      <span class="chip" style="background:var(--accent-soft);color:var(--accent)">গাণিতিক যুক্তি</span></div>
+    </div>
+    <div class="card">
+      <h2>📅 সাপ্তাহিক রুটিন (এডিটেবল)</h2>
+      <p class="sub">বার অনুযায়ী বিষয় বদলাতে ড্রপডাউন থেকে সিলেক্ট করুন — বাকি সব জায়গায় স্বয়ংক্রিয়ভাবে আপডেট হবে</p>
+      <div class="hist-wrap"><table id="routineTable"></table></div>
+    </div>
+    <div class="card">
+      <h2>📆 আজকের বিষয় বের করুন</h2>
+      <p class="sub">যেকোনো তারিখ দিন — সেই বারের রুটিন দেখাবে</p>
+      <div class="field" style="max-width:240px"><label>তারিখ</label><input type="date" id="lookupDate"></div>
+      <div id="lookupResult" class="today-box" style="margin-top:8px"></div>
+    </div>
+  </section>
+
+  <!-- TOPICS -->
+  <section id="tab-topics" class="tab-panel" style="display:none">
+    <div class="card">
+      <h2>✅ সিলেবাস টপিক চেকলিস্ট</h2>
+      <p class="sub">টপিক শেষ হলে চেক দিন, কনফিডেন্স সিলেক্ট করুন — কম কনফিডেন্স লাল হাইলাইট হবে</p>
+      <div class="grid cols-3" style="margin-bottom:14px" id="topicsOverallStats"></div>
+      <div class="search-row">
+        <input type="text" class="search-box" id="topicSearch" placeholder="🔍 টপিক খুঁজুন...">
+        <button class="revision-toggle" id="revisionModeBtn">🎯 রিভিশন মোড (কম কনফিডেন্স)</button>
+      </div>
+      <div id="subjectList"></div>
+    </div>
+  </section>
+
+  <!-- TRACKER -->
+  <section id="tab-tracker" class="tab-panel" style="display:none">
+    <div class="card">
+      <h2>📝 আজকের/যেকোনো দিনের লগ দিন</h2>
+      <div class="field" style="max-width:220px"><label>তারিখ</label><input type="date" id="trackDate"></div>
+      <div id="trackDayInfo" class="row" style="margin-bottom:10px"></div>
+      <div class="tracker-form">
+        <div class="grid cols-2">
+          <div class="check-line"><input type="checkbox" class="checkbox" id="chkEng"><label for="chkEng">English Grammar পড়া হয়েছে</label></div>
+          <div class="check-line"><input type="checkbox" class="checkbox" id="chkMath"><label for="chkMath">গাণিতিক যুক্তি পড়া হয়েছে</label></div>
+          <div class="check-line"><input type="checkbox" class="checkbox" id="chkS1"><label id="lblS1" for="chkS1">বিষয় ১</label></div>
+          <div class="check-line"><input type="checkbox" class="checkbox" id="chkS2"><label id="lblS2" for="chkS2">বিষয় ২</label></div>
+        </div>
+        <div class="grid cols-2" style="margin-top:10px">
+          <div class="field"><label>আত্মবিশ্বাস (১–৫)</label>
+            <select id="trackConf"><option value="">— নির্বাচন করুন —</option><option>1</option><option>2</option><option>3</option><option>4</option><option>5</option></select>
+          </div>
+          <div class="field"><label>পড়ার সময় (ঘণ্টা)</label><input type="number" id="trackHours" min="0" max="24" step="0.5" placeholder="যেমন 3.5"></div>
+        </div>
+        <div class="field"><label>আজকের এনার্জি লেভেল</label>
+          <div class="energy-select-row" id="energyPicker">
+            <div class="energy-opt" data-val="কম">😴 কম</div>
+            <div class="energy-opt" data-val="মাঝারি">🙂 মাঝারি</div>
+            <div class="energy-opt" data-val="ভালো">⚡ ভালো</div>
+          </div>
+        </div>
+        <div class="field"><label>নোট</label><textarea id="trackNotes" placeholder="আজকের পড়াশোনা নিয়ে কিছু লিখুন (ঐচ্ছিক)"></textarea></div>
+        <button class="btn" id="saveTrackBtn">💾 সেভ করুন</button>
+      </div>
+    </div>
+    <div class="card">
+      <h2>⏳ স্টাডি টাইমার</h2>
+      <p class="sub">ফোকাসড সেশন চালান — সেশন শেষ হলে সময়টা আজকের লগে যোগ করার অপশন পাবেন</p>
+      <div class="row" style="gap:8px;flex-wrap:wrap;margin-bottom:14px">
+        <button class="btn ghost timer-preset" data-min="25">২৫ মিনিট</button>
+        <button class="btn ghost timer-preset" data-min="45">৪৫ মিনিট</button>
+        <button class="btn ghost timer-preset" data-min="60">৬০ মিনিট</button>
+      </div>
+      <div class="timer-display" id="timerDisplay">২৫:০০</div>
+      <div class="progress-outer" style="margin:14px 0"><div class="progress-inner" id="timerBar" style="width:0%"></div></div>
+      <div class="row" style="gap:8px;justify-content:center;flex-wrap:wrap">
+        <button class="btn" id="timerStartBtn">▶️ শুরু</button>
+        <button class="btn secondary" id="timerPauseBtn">⏸️ বিরতি</button>
+        <button class="btn ghost" id="timerResetBtn">🔄 রিসেট</button>
+      </div>
+    </div>
+    <div class="grid cols-4" id="trackerStats"></div>
+    <div class="card">
+      <h2>⚡ এনার্জি ট্রেন্ড (শেষ ৭ দিন)</h2>
+      <p class="sub">প্রতিদিনের এনার্জি লগ থেকে স্বয়ংক্রিয়ভাবে হিসাব হয়</p>
+      <div class="energy-row" id="energyTrend"></div>
+    </div>
+    <div class="card">
+      <h2>📊 ইতিহাস (সর্বশেষ ৩০ দিন যেখানে লগ আছে)</h2>
+      <div class="hist-wrap"><table class="hist-table" id="historyTable"></table></div>
+    </div>
+  </section>
+
+  <!-- WEEKLY GOALS -->
+  <section id="tab-goals" class="tab-panel" style="display:none">
+    <div class="card">
+      <h2>🎯 এই সপ্তাহের লক্ষ্য</h2>
+      <p class="sub">নিজের মতো ৩টা লক্ষ্য লিখুন — অর্জিত হলে চেক দিন</p>
+      <div class="row" style="margin-bottom:10px"><span class="chip" style="background:var(--accent-soft);color:var(--accent)" id="goalWeekLabel"></span></div>
+      <div id="goalInputs"></div>
+      <button class="btn" id="saveGoalsBtn" style="margin-top:6px">💾 লক্ষ্য সেভ করুন</button>
+    </div>
+    <div class="card">
+      <h2>📜 আগের সপ্তাহের লক্ষ্য</h2>
+      <div id="goalHistory"></div>
+    </div>
+  </section>
+
+  <!-- MILESTONES -->
+  <section id="tab-milestones" class="tab-panel" style="display:none">
+    <div class="card">
+      <h2>🚩 মাইলফলক ও ডেডলাইন</h2>
+      <p class="sub">লক্ষ্য তারিখ বসিয়ে দিন — বাকি দিন স্বয়ংক্রিয়ভাবে গণনা হবে। "পরীক্ষা"-র তারিখ ড্যাশবোর্ডের দিন গোনায় ব্যবহার হয়।</p>
+      <div id="milestoneList"></div>
+    </div>
+  </section>
+
+  <!-- MONTHLY -->
+  <section id="tab-monthly" class="tab-panel" style="display:none">
+    <div class="card">
+      <h2>🗓️ দৈনিক পড়াশোনার হিটম্যাপ</h2>
+      <p class="sub">শেষ প্রায় ৪ মাস — প্রতিদিন যত ঘণ্টা পড়েছেন, রঙ তত গাঢ়</p>
+      <div class="heatmap-scroll"><div class="heatmap-grid" id="dailyHeatmap"></div></div>
+      <div class="heat-legend">কম <span class="heat-cell"></span><span class="heat-cell heat-1"></span><span class="heat-cell heat-2"></span><span class="heat-cell heat-3"></span><span class="heat-cell heat-4"></span> বেশি</div>
+    </div>
+    <div class="card">
+      <h2>📊 মাসিক অগ্রগতি</h2>
+      <p class="sub">দৈনিক প্রগ্রেস ট্র্যাকার থেকে স্বয়ংক্রিয়ভাবে হিসাব হয় — গাঢ় সবুজ মানে ভালো অগ্রগতি</p>
+      <div id="monthlyList"></div>
+    </div>
+  </section>
+
+  <!-- SETTINGS -->
+  <section id="tab-settings" class="tab-panel" style="display:none">
+    <div class="card">
+      <h2>⚙️ সেটিংস</h2>
+      <div class="grid cols-2">
+        <div class="field"><label>প্রস্তুতি শুরুর তারিখ</label><input type="date" id="setStartDate"></div>
+        <div class="field"><label>দৈনিক লক্ষ্য (ঘণ্টা)</label><input type="number" id="setGoalHours" min="0" step="0.5"></div>
+      </div>
+      <button class="btn secondary" id="saveSettingsBtn">সেভ করুন</button>
+    </div>
+    <div class="card">
+      <h2>🔔 দৈনিক রিমাইন্ডার</h2>
+      <p class="sub">নির্দিষ্ট সময়ে ব্রাউজার নোটিফিকেশন দিয়ে মনে করিয়ে দেবে — শুধু এই ট্যাব/ব্রাউজার খোলা থাকা অবস্থায় কাজ করবে</p>
+      <div class="reminder-row">
+        <div class="check-line"><input type="checkbox" class="checkbox" id="reminderEnabled"><label for="reminderEnabled">রিমাইন্ডার চালু করুন</label></div>
+        <input type="time" id="reminderTime" style="max-width:130px">
+        <button class="btn ghost" id="reminderPermBtn">🔔 নোটিফিকেশন অনুমতি দিন</button>
+      </div>
+      <p class="sub" id="reminderStatus" style="margin-top:8px"></p>
+    </div>
+    <div class="card">
+      <h2>💾 ব্যাকআপ / রিস্টোর</h2>
+      <p class="sub">সব ডেটা (টপিক, দৈনিক লগ, মাইলফলক, সেটিংস) JSON ফাইল হিসেবে এক্সপোর্ট বা ইমপোর্ট করুন</p>
+      <div class="import-export">
+        <button class="btn secondary" id="exportBtn">⬇️ এক্সপোর্ট করুন</button>
+        <label class="btn ghost" style="cursor:pointer">⬆️ ইমপোর্ট করুন<input type="file" id="importFile" accept="application/json" style="display:none"></label>
+        <button class="btn danger" id="resetBtn">🗑️ সব ডেটা রিসেট করুন</button>
+      </div>
+    </div>
+    <div class="card">
+      <h2>🖨️ প্রগ্রেস রিপোর্ট</h2>
+      <p class="sub">সারাংশ, বিষয়ভিত্তিক অগ্রগতি ও মাইলফলক — প্রিন্ট বা PDF হিসেবে সেভ করুন (প্রিন্ট ডায়ালগে "Save as PDF" বেছে নিন)</p>
+      <button class="btn secondary" id="printBtn">🖨️ রিপোর্ট প্রিন্ট / PDF করুন</button>
+    </div>
+    <div class="card">
+      <h2>📲 হোম স্ক্রিনে অ্যাড করুন</h2>
+      <p class="sub">মোবাইলে অ্যাপের মতো এক ট্যাপে খুলতে হোম স্ক্রিনে অ্যাড করুন</p>
+      <button class="btn secondary" id="installBtn">📲 হোম স্ক্রিনে/অ্যাপ হিসেবে অ্যাড করুন</button>
+    </div>
+    <p class="footer-note">এই অ্যাপটির ডেটা এই ব্রাউজারে/এই আর্টিফ্যাক্টে সংরক্ষিত থাকে। নিয়মিত এক্সপোর্ট করে ব্যাকআপ রাখার পরামর্শ দেওয়া হলো।</p>
+  </section>
+
+</div>
+<div class="toast" id="toast"></div>
+<div class="print-only" id="printArea"></div>
+
+<script>
+/* ---------------- DATA MODEL ---------------- */
+const SUBJECTS = [
+ {id:'bn-gram', name:'বাংলা ব্যাকরণ', color:'#E63946', topics:["ধ্বনি","বর্ণ","শব্দ","পদ","বাক্য","প্রত্যয়","সন্ধি","সমাস","সমার্থক শব্দ","বিপরীতার্থক শব্দ","পরিভাষা","বানান ও বাক্য শুদ্ধি","প্রয়োগ-অপপ্রয়োগ","উপসর্গ-অনুসর্গ","কারক-বিভক্তি","এক কথায় প্রকাশ","বাগধারা","বাচ্য","ক্রিয়ার শব্দ"]},
+ {id:'bn-lit', name:'বাংলা সাহিত্য', color:'#F1962B', topics:["প্রাচীন যুগ ও চর্যাপদ","অন্ধকার যুগ","মঙ্গলকাব্য","শ্রীকৃষ্ণকীর্তন কাব্য","বৈষ্ণব ও শাক্ত পদাবলি","জীবনী সাহিত্য","লোক সাহিত্য ও মৈমনসিংহ গীতিকা","অনুবাদ সাহিত্য","নাথ ও রোমান্টিক প্রণয়োপাখ্যান","আরাকান রাজসভার বাংলা সাহিত্য","পুঁথি সাহিত্য ও পাঁচালি গান","শায়ের ও কবিওয়ালা সাহিত্য","ভাষা আন্দোলনভিত্তিক সাহিত্য","মুক্তিযুদ্ধভিত্তিক সাহিত্য ও চলচ্চিত্র","পত্র-পত্রিকা","আধুনিক যুগের কবি-সাহিত্যিক (রবীন্দ্রনাথ, নজরুল, বঙ্কিমচন্দ্র প্রমুখ)","সমকালীন গুরুত্বপূর্ণ কবি-সাহিত্যিক"]},
+ {id:'bd-affairs', name:'বাংলাদেশ বিষয়াবলি', color:'#2A9D8F', topics:["প্রাচীনকাল থেকে সাম্প্রতিক কালের ইতিহাস","ভাষা আন্দোলন","স্বাধীনতা যুদ্ধের পটভূমি","মুক্তিযুদ্ধ ও প্রবাসী সরকারের গঠন","বাহিনীর আত্মসমর্পণ ও বাংলাদেশের অভ্যুদয়","ভূ-প্রকৃতি ও ভৌগোলিক অবস্থান","জলবায়ু, কৃষি ও সংস্কৃতি","জাতীয় বহুমুখীকরণ ও উৎপাদন-ব্যবহার","জাতি, গোষ্ঠী ও উপজাতি বিষয়াবলি","উন্নয়ন পরিকল্পনা ও অর্থনীতি","শিল্প, পণ্য ও রপ্তানি বাণিজ্য","জাতীয় আয়-ব্যয়, রাজস্ব ও বার্ষিক উন্নয়ন কর্মসূচি","সরকার ব্যবস্থা: আইন, শাসন ও বিচার বিভাগ","প্রশাসন, নীতি নির্ধারণ, জাতীয় ও স্থানীয় পর্যায়ের কার্যক্রম","বাংলাদেশ জাতীয় অঙ্গন, বিশিষ্ট ব্যক্তিত্ব","শুদ্ধপূর্ণ প্রতিষ্ঠান ও স্থাপনা, জাতীয় সম্পদ","বাংলাদেশের সরকার ব্যবস্থা: শাসন ও প্রশাসনের হালনাগাদ কাঠামো"]},
+ {id:'intl-affairs', name:'আন্তর্জাতিক বিষয়াবলি', color:'#264653', topics:["বৈশ্বিক ইতিহাস, আঞ্চলিক ও আন্তর্জাতিক প্রেক্ষাপট, প্রাচীন সভ্যতা","এশিয়া, ইউরোপ ও অন্যান্য মহাদেশ সংক্রান্ত সাম্প্রতিক বিষয়","দ্বি-রাজনীতি, বিশ্বের প্রধান কর্মকর্তা","জাতিসংঘ ও এর অঙ্গসংগঠন","আন্তর্জাতিক রাজনৈতিক, নিরাপত্তা ও শান্তি জোট","নির্বাচক জোট, শান্তি রক্ষার জোট","আঞ্চলিক রাজনৈতিক জোট","আন্তর্জাতিক সেবা সংস্থা","বিশ্ব ব্যাংক ও আইএমএফ প্রভৃতি আর্থিক প্রতিষ্ঠান","আন্তর্জাতিক বাণিজ্য জোট","আন্তর্জাতিক সামরিক জোট","আন্তর্জাতিক নিরাপত্তা ও দুর্যোগ ব্যবস্থাপনা সংক্রান্ত সাম্প্রতিক ঘটনা","জাতিসংঘ, বিশ্ব রাজনীতি ও কূটনীতি","সাম্প্রতিক আন্তর্জাতিক ক্ষমতার লড়াই ও যুদ্ধ-বিগ্রহ"]},
+ {id:'geo-env', name:'ভূগোল ও পরিবেশ', color:'#43AA8B', topics:["জলবায়ু ও আবহাওয়া","চলমান ঘটনাপ্রবাহ ও কূটনীতি","আন্তর্জাতিক জলবায়ু ইস্যু ও কূটনীতি","পরিবেশ বিষয়ক সংগঠন ও চুক্তি","COP সম্পর্কিত তথ্য","জলবায়ু বিষয়ক চুক্তি ও প্রটোকল","পরিবেশ সংরক্ষণ সংক্রান্ত সাম্প্রতিক ঘটনা"]},
+ {id:'gen-sci', name:'সাধারণ বিজ্ঞান', color:'#577590', topics:["ভৌত বিজ্ঞান (তাপ, শক্তি, আলো, তরঙ্গ, চৌম্বক ইত্যাদি)","জীববিজ্ঞান (পদার্থ, জীবাণু, রোগ, পুষ্টি, স্বাস্থ্য)","আধুনিক প্রযুক্তি সম্পর্কিত সাম্প্রতিক টপিক"]},
+ {id:'ict', name:'কম্পিউটার ও আইসিটি', color:'#9B5DE5', topics:["কম্পিউটারের সাধারণ ধারণা: কী-বোর্ড, মাউস, প্রিন্টার, স্ক্যানার, আউটপুট ডিভাইস ইত্যাদি","কম্পিউটার অপারেটিং সিস্টেম: উইন্ডোজ, লিনাক্স, ম্যাক ইত্যাদি","কম্পিউটার হার্ডওয়্যার পার্টসমূহ","কম্পিউটার নেটওয়ার্ক ও প্রকারভেদ","কম্পিউটার সিকিউরিটি: ভাইরাস, হ্যাকিং ইত্যাদি","কম্পিউটারের ইতিহাস: ভাষা ও প্রজন্মের ক্রম","কম্পিউটার সংক্ষিপ্ত রূপ (Abbreviation)","ইন্টারনেট ও তথ্যপ্রযুক্তি: WWW, ইমেইল, সোশ্যাল মিডিয়া, ই-কমার্স, IoT ইত্যাদি","ক্লাউড কম্পিউটিং"]},
+ {id:'mental', name:'মানসিক দক্ষতা', color:'#F15BB5', topics:["কোডিং-ডিকোডিং","র‍্যাংকের সম্পর্ক নির্ণয়","বংশলতিকা সংক্রান্ত সমস্যা","সাদৃশ্য নির্ণয় (Analogy)","সিরিজ থেকে চিহ্ন/সংখ্যা বের করা","অসম্পূর্ণ চিত্র বা পরবর্তী চিত্র নির্ণয়","আয়না বা পানিতে প্রতিবিম্ব","স্থানাঙ্ক সম্পর্ক (Space Relation)","যান্ত্রিক দক্ষতা (Mechanical Reasoning)","বানান ও ভাষা (Spelling & Language)","যৌক্তিক বৈশিষ্ট্য নির্ণয় ও সংখ্যাগত সমস্যা সমাধান"]},
+ {id:'ethics', name:'নৈতিকতা, মূল্যবোধ ও সুশাসন', color:'#00BBF9', topics:["নৈতিকতা","মূল্যবোধ","সুশাসন","জাতীয় ও রাষ্ট্রীয় গুণাবলি সংক্রান্ত টপিক","কালচার (এথিক্স, মোরাল, আধ্যাত্মিক তত্ত্ব ইত্যাদি)"]},
+ {id:'eng-gram', name:'English Grammar', color:'#4361EE', topics:["Parts of Speech (Noun, Pronoun, Verb, Adjective, Adverb, Preposition, Conjunction)","Participles & Gerund","Idioms and Phrases","Phrase, Clause & Principal/Subordinate Clause","Corrections & Right Forms of Verb","Sentences and Transformations","The Voice Change","Vocabulary","Spellings","Formation of New Words by Prefixes & Suffixes","One Word Substitution","Narration","Conditionals","Group Verbs","Analogy"]},
+ {id:'eng-lit', name:'English Literature', color:'#EAA400', topics:["The Renaissance","Neo-Classical Period","The Romantic Period","The Victorian Period","The Modern Period and The Post-Modern Period","Literary Terms","Winners of Nobel Prize in Literature","Quotations","Other Important Books and Writers"]},
+ {id:'math', name:'গাণিতিক যুক্তি', color:'#E76F51', topics:["শতকরা, লাভ-ক্ষতি ও সরল সুদ","অনুপাত ও সমানুপাত, ঐকিক নিয়ম","গড় ও বয়স সংক্রান্ত সমস্যা","বীজগাণিতিক সূত্রাবলি ও উৎপাদক বিশ্লেষণ","সরল সহসমীকরণ, বহুপদী ও দ্বিঘাত সমীকরণ","জ্যামিতি","সেট ও ফাংশন","ত্রিকোণমিতি"]}
+];
+
+// JS getDay(): 0=Sun..6=Sat. Map to Bengali weekday name + default subjects (subject ids)
+const DEFAULT_ROUTINE = {
+ 0:{name:'রবিবার', s1:'bn-lit', s2:'intl-affairs'},
+ 1:{name:'সোমবার', s1:'bn-gram', s2:'geo-env'},
+ 2:{name:'মঙ্গলবার', s1:'bn-lit', s2:'gen-sci'},
+ 3:{name:'বুধবার', s1:'bd-affairs', s2:'ict'},
+ 4:{name:'বৃহস্পতিবার', s1:'intl-affairs', s2:'mental'},
+ 5:{name:'শুক্রবার', s1:'ethics', s2:'eng-lit'},
+ 6:{name:'শনিবার', s1:'bn-gram', s2:'bd-affairs'},
+};
+const WEEK_ORDER = [6,0,1,2,3,4,5]; // শনি..শুক্র display order
+
+const MILESTONE_DEFS = [
+ {key:'m1', label:'বাংলা ব্যাকরণ সম্পূর্ণ'},
+ {key:'m2', label:'বাংলা সাহিত্য সম্পূর্ণ'},
+ {key:'m3', label:'English Grammar সম্পূর্ণ'},
+ {key:'m4', label:'English Literature সম্পূর্ণ'},
+ {key:'m5', label:'বাংলাদেশ বিষয়াবলি সম্পূর্ণ'},
+ {key:'m6', label:'আন্তর্জাতিক বিষয়াবলি সম্পূর্ণ'},
+ {key:'m7', label:'ভূগোল, বিজ্ঞান, কম্পিউটার সম্পূর্ণ'},
+ {key:'m8', label:'প্রথম মডেল টেস্ট'},
+ {key:'m9', label:'পুরো সিলেবাস প্রথমবার শেষ'},
+ {key:'m10', label:'পূর্ণাঙ্গ রিভিশন শুরু'},
+ {key:'exam', label:'🎯 BCS প্রিলিমিনারি পরীক্ষা'},
+];
+
+const CONF_LEVELS = ['কম','মাঝারি','ভালো'];
+const ENERGY_LEVELS = ['কম','মাঝারি','ভালো'];
+const ENERGY_MAP = {'কম':{lvl:1,icon:'😴'}, 'মাঝারি':{lvl:2,icon:'🙂'}, 'ভালো':{lvl:3,icon:'⚡'}};
+
+const BADGES = [
+ {min:0,  icon:'🌱', label:'শুরু করো!'},
+ {min:3,  icon:'🔥', label:'অভ্যাস গড়ছ'},
+ {min:7,  icon:'⚡', label:'সপ্তাহ যোদ্ধা'},
+ {min:14, icon:'🚀', label:'দুই সপ্তাহ বীর'},
+ {min:21, icon:'🌟', label:'তিন সপ্তাহ তারা'},
+ {min:30, icon:'🏅', label:'মাস সেরা'},
+ {min:60, icon:'💎', label:'অপ্রতিরোধ্য'},
+ {min:100,icon:'👑', label:'কিংবদন্তি'},
+];
+
+/* ---------------- STATE ---------------- */
+let state = {
+  settings: { startDate:'2026-08-17', goalHours:3, darkMode:false, reminderEnabled:false, reminderTime:'20:00', routine: JSON.parse(JSON.stringify(DEFAULT_ROUTINE)) },
+  topics: {},      // topicId -> {done:bool, confidence:string, note:string}
+  tracker: {},     // 'YYYY-MM-DD' -> {eng,math,s1,s2 (bool), conf(number|''), hours(number), notes, energy}
+  milestones: {},  // key -> {targetDate:'', done:bool}
+  weeklyGoals: {}  // weekKey(Saturday date) -> [{text,done}, ...]
+};
+
+function todayStr(){ return fmtDate(new Date()); }
+function fmtDate(d){ const y=d.getFullYear(),m=String(d.getMonth()+1).padStart(2,'0'),dd=String(d.getDate()).padStart(2,'0'); return `${y}-${m}-${dd}`; }
+function parseDate(s){ const [y,m,d]=s.split('-').map(Number); return new Date(y,m-1,d); }
+function addDays(d,n){ const nd=new Date(d); nd.setDate(nd.getDate()+n); return nd; }
+function daysBetween(a,b){ const A=parseDate(a), B=parseDate(b); return Math.round((B-A)/86400000); }
+function getWeekKey(dateStr){
+  const d = parseDate(dateStr);
+  const diff = (d.getDay() - 6 + 7) % 7; // days since last Saturday
+  return fmtDate(addDays(d, -diff));
+}
+function subjectById(id){ return SUBJECTS.find(s=>s.id===id); }
+function topicKey(subId, idx){ return subId+'::'+idx; }
+
+/* ---------------- STORAGE ---------------- */
+async function loadState(){
+  try{
+    const s = await window.storage.get('settings', false);
+    if(s && s.value) state.settings = Object.assign(state.settings, JSON.parse(s.value));
+  }catch(e){}
+  try{
+    const t = await window.storage.get('topics', false);
+    if(t && t.value) state.topics = JSON.parse(t.value);
+  }catch(e){}
+  try{
+    const tr = await window.storage.get('tracker', false);
+    if(tr && tr.value) state.tracker = JSON.parse(tr.value);
+  }catch(e){}
+  try{
+    const ms = await window.storage.get('milestones', false);
+    if(ms && ms.value) state.milestones = JSON.parse(ms.value);
+  }catch(e){}
+  try{
+    const wg = await window.storage.get('weeklyGoals', false);
+    if(wg && wg.value) state.weeklyGoals = JSON.parse(wg.value);
+  }catch(e){}
+}
+async function persist(key){
+  try{
+    await window.storage.set(key, JSON.stringify(state[key]), false);
+  }catch(e){ console.error('storage save failed', key, e); }
+}
+function showToast(msg){
+  const t=document.getElementById('toast'); t.textContent=msg; t.classList.add('show');
+  clearTimeout(showToast._t); showToast._t=setTimeout(()=>t.classList.remove('show'),1800);
+}
+
+/* ---------------- ROUTINE HELPERS ---------------- */
+function routineFor(dateStr){
+  const jsDay = parseDate(dateStr).getDay();
+  const r = state.settings.routine[jsDay];
+  return { dayName:r.name, s1:r.s1, s2:r.s2, jsDay };
+}
+function isDayComplete(rec){
+  return !!(rec && rec.eng && rec.math && rec.s1 && rec.s2);
+}
+
+/* ---------------- RENDER: DASHBOARD ---------------- */
+function renderDashboard(){
+  const today = todayStr();
+  const r = routineFor(today);
+  const s1 = subjectById(r.s1), s2 = subjectById(r.s2);
+  const box = document.getElementById('todayBox');
+  box.innerHTML = `
+    <div class="date">📅 আজ, ${r.dayName} — ${today}</div>
+    <div class="subjects">${s1.name} + ${s2.name}</div>
+    <div class="chips">
+      <span class="chip">English Grammar</span>
+      <span class="chip">গাণিতিক যুক্তি</span>
+    </div>`;
+
+  // stats
+  const streak = computeStreak();
+  const totalTopics = SUBJECTS.reduce((a,s)=>a+s.topics.length,0);
+  const doneTopics = Object.values(state.topics).filter(t=>t.done).length;
+  const examMilestone = state.milestones['exam'];
+  let daysLeft = '—';
+  if(examMilestone && examMilestone.targetDate){
+    const d = daysBetween(today, examMilestone.targetDate);
+    daysLeft = d>=0 ? d : '০ (অতিক্রান্ত)';
+  } else {
+    daysLeft = 'পরীক্ষার তারিখ সেট করুন';
+  }
+  const totalHours = Object.values(state.tracker).reduce((a,r)=>a+(Number(r.hours)||0),0);
+
+  document.getElementById('statGrid').innerHTML = `
+    <div class="stat"><div class="num">${typeof daysLeft==='number'?daysLeft:daysLeft}</div><div class="lbl">পরীক্ষা পর্যন্ত বাকি দিন</div></div>
+    <div class="stat"><div class="num">🔥 ${streak.current}</div><div class="lbl">বর্তমান স্ট্রিক (দিন)</div></div>
+    <div class="stat"><div class="num">${doneTopics}/${totalTopics}</div><div class="lbl">টপিক সম্পন্ন</div></div>
+    <div class="stat"><div class="num">${totalHours.toFixed(1)}</div><div class="lbl">মোট পড়ার সময় (ঘণ্টা)</div></div>
+  `;
+
+  // week mini
+  let rows = '<table><tr><th>বার</th><th>বিষয় ১</th><th>বিষয় ২</th></tr>';
+  WEEK_ORDER.forEach(jsDay=>{
+    const r2 = state.settings.routine[jsDay];
+    rows += `<tr><td>${r2.name}</td><td>${subjectById(r2.s1).name}</td><td>${subjectById(r2.s2).name}</td></tr>`;
+  });
+  rows += '</table>';
+  document.getElementById('weekMini').innerHTML = rows;
+
+  renderBadges(streak);
+  renderPriorityList();
+  renderProjection();
+  renderWeakSubjects();
+}
+
+/* ---------------- RENDER: PROJECTION ---------------- */
+function renderProjection(){
+  const el = document.getElementById('projectionBox');
+  if(!el) return;
+  const today = todayStr();
+  const daysSinceStart = Math.max(1, daysBetween(state.settings.startDate, today));
+  const totalTopics = SUBJECTS.reduce((a,s)=>a+s.topics.length,0);
+  const doneTopics = Object.values(state.topics).filter(t=>t.done).length;
+  const remaining = totalTopics - doneTopics;
+  const rate = doneTopics / daysSinceStart;
+
+  if(remaining<=0){
+    el.innerHTML = `<div class="today-box"><div class="subjects">🎉 পুরো সিলেবাস সম্পন্ন হয়ে গেছে!</div></div>`;
+    return;
+  }
+  if(rate<=0){
+    el.innerHTML = '<div class="empty">প্রজেকশনের জন্য আরও কিছু টপিক সম্পন্ন করুন — এখনো পর্যাপ্ত ডেটা নেই</div>';
+    return;
+  }
+  const projDays = Math.ceil(remaining/rate);
+  const projDate = fmtDate(addDays(parseDate(today), projDays));
+  let compareChip = '';
+  const examRec = state.milestones['exam'];
+  if(examRec && examRec.targetDate){
+    const diff = daysBetween(examRec.targetDate, projDate);
+    compareChip = diff>0
+      ? `<span class="chip" style="background:rgba(255,255,255,.25)">⚠️ পরীক্ষার তারিখের ${diff} দিন পরে শেষ হবে — গতি বাড়ান</span>`
+      : `<span class="chip">✅ পরীক্ষার আগেই শেষ হবে (${Math.abs(diff)} দিন হাতে থাকবে)</span>`;
+  }
+  el.innerHTML = `<div class="today-box">
+    <div class="date">বর্তমান গতি: প্রতিদিন গড়ে ${rate.toFixed(2)}টি টপিক (বাকি ${remaining}টি)</div>
+    <div class="subjects">📅 প্রজেক্টেড সমাপ্তি: ${projDate}</div>
+    <div class="chips">${compareChip}</div>
+  </div>`;
+}
+
+/* ---------------- RENDER: WEAK SUBJECTS ---------------- */
+function weakSubjects(limit){
+  const scored = SUBJECTS.map(sub=>{
+    const total = sub.topics.length;
+    let done=0, low=0;
+    sub.topics.forEach((t,idx)=>{
+      const ts = getTopicState(sub.id, idx);
+      if(ts.done) done++;
+      if(ts.confidence==='কম') low++;
+    });
+    const doneRatio = total? done/total : 0;
+    const lowRatio = total? low/total : 0;
+    const score = lowRatio*0.6 + (1-doneRatio)*0.4;
+    return {sub, total, done, low, doneRatio, score};
+  });
+  scored.sort((a,b)=> b.score-a.score);
+  return limit ? scored.slice(0, limit) : scored;
+}
+function renderWeakSubjects(){
+  const el = document.getElementById('weakSubjects');
+  if(!el) return;
+  const items = weakSubjects(4).filter(x=> x.low>0 || x.doneRatio<1);
+  if(items.length===0){ el.innerHTML = '<div class="empty">এখনো পর্যাপ্ত ডেটা নেই — টপিক চেকলিস্টে কনফিডেন্স সেট করুন</div>'; return; }
+  el.innerHTML = items.map(x=>`
+    <div class="priority-item">
+      <div><div class="pname">${x.sub.name}</div><div class="psub">${x.done}/${x.total} সম্পন্ন • ${x.low}টি কম কনফিডেন্স</div></div>
+      <div class="progress-outer" style="width:70px"><div class="progress-inner" style="width:${Math.round(x.doneRatio*100)}%;background:${x.sub.color}"></div></div>
+    </div>`).join('');
+}
+
+/* ---------------- RENDER: BADGES ---------------- */
+function currentBadge(streak){
+  let cur = BADGES[0];
+  BADGES.forEach(b=>{ if(streak>=b.min) cur = b; });
+  return cur;
+}
+function renderBadges(streak){
+  const best = streak.best;
+  const cur = currentBadge(best);
+  const idx = BADGES.indexOf(cur);
+  const next = BADGES[idx+1];
+  const heroEl = document.getElementById('badgeHero');
+  if(heroEl){
+    heroEl.innerHTML = `<div class="badge-hero">
+      <div class="bicon">${cur.icon}</div>
+      <div class="btxt">
+        <div class="blabel">${cur.label}</div>
+        <div class="bnext">${next ? `পরের ব্যাজ "${next.icon} ${next.label}" পেতে আর ${next.min-best} দিনের স্ট্রিক দরকার` : 'সর্বোচ্চ ব্যাজ অর্জিত! 🎉'}</div>
+      </div>
+    </div>`;
+  }
+  const gridEl = document.getElementById('badgeGrid');
+  if(gridEl){
+    gridEl.innerHTML = BADGES.map(b=>{
+      const earned = best >= b.min;
+      return `<div class="badge-item ${earned?'earned':'locked'}">
+        <div class="icon">${b.icon}</div>
+        <div class="lbl">${b.label}</div>
+        <div class="req">${b.min} দিন স্ট্রিক</div>
+      </div>`;
+    }).join('');
+  }
+}
+
+/* ---------------- RENDER: REVISION PRIORITY ---------------- */
+function lowConfidenceTopics(limit){
+  const items = [];
+  SUBJECTS.forEach(sub=>{
+    sub.topics.forEach((t,idx)=>{
+      const ts = getTopicState(sub.id, idx);
+      if(ts.confidence==='কম'){ items.push({sub, t, idx, done:ts.done}); }
+    });
+  });
+  items.sort((a,b)=> (a.done - b.done)); // not-done first
+  return limit ? items.slice(0, limit) : items;
+}
+function renderPriorityList(){
+  const el = document.getElementById('priorityList');
+  if(!el) return;
+  const items = lowConfidenceTopics(8);
+  if(items.length===0){ el.innerHTML = '<div class="empty">এখনো কোনো টপিক "কম" কনফিডেন্স চিহ্নিত করা হয়নি — টপিক চেকলিস্টে গিয়ে কনফিডেন্স সেট করুন</div>'; return; }
+  el.innerHTML = items.map(it=>`
+    <div class="priority-item">
+      <div><div class="pname">${it.t}${it.done?' ✅':''}</div><div class="psub">${it.sub.name}</div></div>
+      <span class="pill" style="background:var(--danger)">কম</span>
+    </div>`).join('');
+}
+
+function computeStreak(){
+  // current streak: walk back from today while day complete
+  let cur = 0;
+  let d = new Date();
+  // if today incomplete, start checking from yesterday for "current streak so far"
+  let cursor = todayStr();
+  if(!isDayComplete(state.tracker[cursor])){
+    d = addDays(new Date(),-1); cursor = fmtDate(d);
+  }
+  while(isDayComplete(state.tracker[cursor])){
+    cur++;
+    d = addDays(d,-1); cursor = fmtDate(d);
+  }
+  // best streak across all recorded dates
+  const dates = Object.keys(state.tracker).filter(k=>isDayComplete(state.tracker[k])).sort();
+  let best=0, run=0, prev=null;
+  dates.forEach(dt=>{
+    if(prev && daysBetween(prev,dt)===1){ run++; } else { run=1; }
+    best = Math.max(best, run);
+    prev = dt;
+  });
+  return { current:cur, best };
+}
+
+/* ---------------- RENDER: ROUTINE TAB ---------------- */
+function renderRoutineTab(){
+  let html = '<tr><th>বার</th><th>বিষয় ১</th><th>বিষয় ২</th></tr>';
+  WEEK_ORDER.forEach(jsDay=>{
+    const r = state.settings.routine[jsDay];
+    html += `<tr><td>${r.name}</td>
+      <td><select data-day="${jsDay}" data-slot="s1" class="routineSel">${SUBJECTS.map(s=>`<option value="${s.id}" ${s.id===r.s1?'selected':''}>${s.name}</option>`).join('')}</select></td>
+      <td><select data-day="${jsDay}" data-slot="s2" class="routineSel">${SUBJECTS.map(s=>`<option value="${s.id}" ${s.id===r.s2?'selected':''}>${s.name}</option>`).join('')}</select></td>
+      </tr>`;
+  });
+  document.getElementById('routineTable').innerHTML = html;
+  document.querySelectorAll('.routineSel').forEach(sel=>{
+    sel.addEventListener('change', async (e)=>{
+      const day = e.target.dataset.day, slot = e.target.dataset.slot;
+      state.settings.routine[day][slot] = e.target.value;
+      await persist('settings');
+      renderAll();
+      showToast('রুটিন আপডেট হয়েছে');
+    });
+  });
+
+  const lookup = document.getElementById('lookupDate');
+  lookup.value = todayStr();
+  const renderLookup = ()=>{
+    const val = lookup.value || todayStr();
+    const r = routineFor(val);
+    const s1=subjectById(r.s1), s2=subjectById(r.s2);
+    document.getElementById('lookupResult').innerHTML = `
+      <div class="date">${r.dayName} — ${val}</div>
+      <div class="subjects">${s1.name} + ${s2.name}</div>
+      <div class="chips"><span class="chip">English Grammar</span><span class="chip">গাণিতিক যুক্তি</span></div>`;
+  };
+  lookup.addEventListener('change', renderLookup);
+  renderLookup();
+}
+
+/* ---------------- RENDER: TOPICS TAB ---------------- */
+let revisionMode = false;
+function getTopicState(subId, idx){
+  const k = topicKey(subId, idx);
+  return state.topics[k] || {done:false, confidence:'', note:'', link:''};
+}
+function renderTopicsTab(filter=''){
+  const f = filter.trim().toLowerCase();
+  let totalAll=0, doneAll=0;
+  let html = '';
+  SUBJECTS.forEach(sub=>{
+    const total = sub.topics.length;
+    let done = 0;
+    sub.topics.forEach((t,idx)=>{ if(getTopicState(sub.id,idx).done) done++; });
+    totalAll+=total; doneAll+=done;
+    const pct = total? Math.round(done/total*100):0;
+
+    let matchingTopics = sub.topics
+      .map((t,idx)=>({t,idx}))
+      .filter(o=> !f || o.t.toLowerCase().includes(f) || sub.name.toLowerCase().includes(f));
+    if(revisionMode){
+      matchingTopics = matchingTopics.filter(o=> getTopicState(sub.id,o.idx).confidence==='কম');
+    }
+    if((f || revisionMode) && matchingTopics.length===0) return;
+
+    html += `<div class="subject-card">
+      <div class="subject-head" data-sub="${sub.id}">
+        <div class="left"><span class="dot" style="background:${sub.color}"></span><strong>${sub.name}</strong></div>
+        <div class="row" style="gap:14px">
+          <div class="progress-outer" style="width:90px"><div class="progress-inner" style="width:${pct}%;background:${sub.color}"></div></div>
+          <span class="pct">${done}/${total}</span>
+        </div>
+      </div>
+      <div class="topic-list ${(f||revisionMode)?'open':''}" id="tlist-${sub.id}">
+        ${matchingTopics.map(o=>{
+          const ts = getTopicState(sub.id,o.idx);
+          const lowClass = ts.confidence==='কম' ? 'conf-low' : '';
+          const k = topicKey(sub.id,o.idx);
+          const hasNote = (ts.note && ts.note.trim()!=='') || (ts.link && ts.link.trim()!=='');
+          return `<div class="topic-item-wrap">
+            <div class="topic-row">
+              <input type="checkbox" class="checkbox topicChk" data-sub="${sub.id}" data-idx="${o.idx}" ${ts.done?'checked':''}>
+              <span class="tname ${ts.done?'done':''}">${o.t}</span>
+              <select class="conf-select ${lowClass}" data-sub="${sub.id}" data-idx="${o.idx}">
+                <option value="" ${!ts.confidence?'selected':''}>কনফিডেন্স</option>
+                ${CONF_LEVELS.map(c=>`<option value="${c}" ${ts.confidence===c?'selected':''}>${c}</option>`).join('')}
+              </select>
+              <button type="button" class="note-toggle-btn ${hasNote?'has-note':''}" data-key="${k}" title="নোট/রিসোর্স লিংক">📝</button>
+            </div>
+            <div class="topic-note-box" id="note-${k}">
+              <input type="text" class="topic-link-input" data-sub="${sub.id}" data-idx="${o.idx}" placeholder="🔗 রিসোর্স লিংক (ঐচ্ছিক)" value="${(ts.link||'').replace(/"/g,'&quot;')}">
+              <textarea class="topic-note-input" data-sub="${sub.id}" data-idx="${o.idx}" placeholder="নিজের নোট লিখুন...">${ts.note||''}</textarea>
+              <button type="button" class="btn ghost topic-note-save" data-key="${k}" style="font-size:12px;padding:6px 12px;">💾 সেভ</button>
+            </div>
+          </div>`;
+        }).join('')}
+      </div>
+    </div>`;
+  });
+  document.getElementById('subjectList').innerHTML = html || '<div class="empty">কোনো টপিক পাওয়া যায়নি</div>';
+
+  document.getElementById('topicsOverallStats').innerHTML = `
+    <div class="stat"><div class="num">${doneAll}/${totalAll}</div><div class="lbl">সামগ্রিক অগ্রগতি</div></div>
+    <div class="stat"><div class="num">${totalAll?Math.round(doneAll/totalAll*100):0}%</div><div class="lbl">সম্পন্নতার হার</div></div>
+    <div class="stat"><div class="num">${SUBJECTS.filter(s=>s.topics.every((t,i)=>getTopicState(s.id,i).done)).length}/${SUBJECTS.length}</div><div class="lbl">বিষয় সম্পূর্ণ</div></div>
+  `;
+
+  document.querySelectorAll('.subject-head').forEach(h=>{
+    h.addEventListener('click', ()=>{
+      const id = h.dataset.sub;
+      document.getElementById('tlist-'+id).classList.toggle('open');
+    });
+  });
+  document.querySelectorAll('.topicChk').forEach(chk=>{
+    chk.addEventListener('change', async (e)=>{
+      const sub=e.target.dataset.sub, idx=e.target.dataset.idx;
+      const k = topicKey(sub,idx);
+      const cur = state.topics[k] || {done:false, confidence:'', note:'', link:''};
+      cur.done = e.target.checked;
+      state.topics[k] = cur;
+      await persist('topics');
+      renderTopicsTab(document.getElementById('topicSearch').value);
+      renderDashboard();
+    });
+  });
+  document.querySelectorAll('.conf-select').forEach(sel=>{
+    sel.addEventListener('change', async (e)=>{
+      const sub=e.target.dataset.sub, idx=e.target.dataset.idx;
+      const k = topicKey(sub,idx);
+      const cur = state.topics[k] || {done:false, confidence:'', note:'', link:''};
+      cur.confidence = e.target.value;
+      state.topics[k] = cur;
+      await persist('topics');
+      renderTopicsTab(document.getElementById('topicSearch').value);
+    });
+  });
+  document.querySelectorAll('.note-toggle-btn').forEach(btn=>{
+    btn.addEventListener('click', (e)=>{
+      const k = e.currentTarget.dataset.key;
+      const box = document.getElementById('note-'+k);
+      if(box) box.classList.toggle('open');
+    });
+  });
+  document.querySelectorAll('.topic-note-save').forEach(btn=>{
+    btn.addEventListener('click', async (e)=>{
+      const box = e.currentTarget.closest('.topic-note-box');
+      const linkInp = box.querySelector('.topic-link-input');
+      const noteInp = box.querySelector('.topic-note-input');
+      const sub = linkInp.dataset.sub, idx = linkInp.dataset.idx;
+      const k = topicKey(sub, idx);
+      const cur = state.topics[k] || {done:false, confidence:'', note:'', link:''};
+      cur.note = noteInp.value;
+      cur.link = linkInp.value;
+      state.topics[k] = cur;
+      await persist('topics');
+      showToast('নোট সেভ হয়েছে ✅');
+      const toggleBtn = document.querySelector(`.note-toggle-btn[data-key="${k}"]`);
+      if(toggleBtn) toggleBtn.classList.toggle('has-note', !!((cur.note&&cur.note.trim()) || (cur.link&&cur.link.trim())));
+    });
+  });
+}
+
+/* ---------------- RENDER: TRACKER TAB ---------------- */
+function renderTrackerTab(){
+  const dateInput = document.getElementById('trackDate');
+  if(!dateInput.value) dateInput.value = todayStr();
+  loadTrackerForm(dateInput.value);
+  renderTrackerStats();
+  renderHistoryTable();
+  renderEnergyTrend();
+}
+function renderEnergyTrend(){
+  const wrap = document.getElementById('energyTrend');
+  if(!wrap) return;
+  let html = '';
+  for(let i=6;i>=0;i--){
+    const d = addDays(new Date(), -i);
+    const dstr = fmtDate(d);
+    const rec = state.tracker[dstr];
+    const energy = rec && rec.energy ? rec.energy : '';
+    const info = ENERGY_MAP[energy];
+    const lvl = info ? info.lvl : 0;
+    const heightPct = lvl ? (lvl/3*100) : 6;
+    const label = d.toLocaleDateString('bn-BD',{weekday:'short'});
+    html += `<div class="energy-col">
+      <div class="energy-bar ${info?'lvl-'+lvl:''}" style="height:${heightPct}%" title="${energy||'লগ নেই'}"></div>
+      <div class="edate">${label}</div>
+      <div class="eicon">${info?info.icon:'—'}</div>
+    </div>`;
+  }
+  wrap.innerHTML = html;
+}
+function loadTrackerForm(dateStr){
+  const r = routineFor(dateStr);
+  const s1 = subjectById(r.s1), s2 = subjectById(r.s2);
+  document.getElementById('trackDayInfo').innerHTML = `<span class="chip" style="background:var(--accent-soft);color:var(--accent)">${r.dayName}</span>
+    <span class="chip" style="background:${s1.color}22;color:${s1.color}">বিষয় ১: ${s1.name}</span>
+    <span class="chip" style="background:${s2.color}22;color:${s2.color}">বিষয় ২: ${s2.name}</span>`;
+  document.getElementById('lblS1').textContent = `বিষয় ১ (${s1.name}) পড়া হয়েছে`;
+  document.getElementById('lblS2').textContent = `বিষয় ২ (${s2.name}) পড়া হয়েছে`;
+  const rec = state.tracker[dateStr] || {eng:false,math:false,s1:false,s2:false,conf:'',hours:'',notes:'',energy:''};
+  document.getElementById('chkEng').checked = !!rec.eng;
+  document.getElementById('chkMath').checked = !!rec.math;
+  document.getElementById('chkS1').checked = !!rec.s1;
+  document.getElementById('chkS2').checked = !!rec.s2;
+  document.getElementById('trackConf').value = rec.conf || '';
+  document.getElementById('trackHours').value = rec.hours || '';
+  document.getElementById('trackNotes').value = rec.notes || '';
+  document.querySelectorAll('.energy-opt').forEach(o=> o.classList.toggle('selected', o.dataset.val===(rec.energy||'')));
+}
+async function saveTracker(){
+  const dateStr = document.getElementById('trackDate').value || todayStr();
+  state.tracker[dateStr] = {
+    eng: document.getElementById('chkEng').checked,
+    math: document.getElementById('chkMath').checked,
+    s1: document.getElementById('chkS1').checked,
+    s2: document.getElementById('chkS2').checked,
+    conf: document.getElementById('trackConf').value,
+    hours: document.getElementById('trackHours').value,
+    notes: document.getElementById('trackNotes').value,
+    energy: (document.querySelector('.energy-opt.selected')||{}).dataset ? document.querySelector('.energy-opt.selected').dataset.val : '',
+  };
+  await persist('tracker');
+  showToast('আজকের লগ সেভ হয়েছে ✅');
+  renderTrackerStats();
+  renderHistoryTable();
+  renderEnergyTrend();
+  renderDashboard();
+  renderMonthlyTab();
+}
+function renderTrackerStats(){
+  const streak = computeStreak();
+  const totalHours = Object.values(state.tracker).reduce((a,r)=>a+(Number(r.hours)||0),0);
+  const completeDays = Object.values(state.tracker).filter(isDayComplete).length;
+  const goal = Number(state.settings.goalHours)||0;
+  document.getElementById('trackerStats').innerHTML = `
+    <div class="stat"><div class="num streak-flame">🔥 ${streak.current}</div><div class="lbl">বর্তমান স্ট্রিক</div></div>
+    <div class="stat"><div class="num">🏆 ${streak.best}</div><div class="lbl">সর্বোচ্চ স্ট্রিক</div></div>
+    <div class="stat"><div class="num">${completeDays}</div><div class="lbl">সম্পূর্ণ দিন (মোট)</div></div>
+    <div class="stat"><div class="num">${totalHours.toFixed(1)}h</div><div class="lbl">দৈনিক লক্ষ্য: ${goal}h</div></div>
+  `;
+}
+function renderHistoryTable(){
+  const dates = Object.keys(state.tracker).sort().reverse().slice(0,30);
+  if(dates.length===0){ document.getElementById('historyTable').innerHTML = '<tr><td class="empty">এখনো কোনো লগ নেই</td></tr>'; return; }
+  let html = '<tr><th>তারিখ</th><th>বার</th><th>Eng</th><th>গণিত</th><th>বিষয়১</th><th>বিষয়২</th><th>কনফিডেন্স</th><th>ঘণ্টা</th><th>অবস্থা</th></tr>';
+  dates.forEach(dt=>{
+    const rec = state.tracker[dt];
+    const r = routineFor(dt);
+    const complete = isDayComplete(rec);
+    html += `<tr>
+      <td>${dt}</td><td>${r.dayName}</td>
+      <td>${rec.eng?'✅':'⬜'}</td><td>${rec.math?'✅':'⬜'}</td><td>${rec.s1?'✅':'⬜'}</td><td>${rec.s2?'✅':'⬜'}</td>
+      <td>${rec.conf||'—'}</td><td>${rec.hours||0}</td>
+      <td>${complete?'<span class="status-badge status-done">সম্পন্ন</span>':'<span class="status-badge status-upcoming">বাকি আছে</span>'}</td>
+    </tr>`;
+  });
+  document.getElementById('historyTable').innerHTML = html;
+}
+
+/* ---------------- RENDER: WEEKLY GOALS ---------------- */
+function renderGoalsTab(){
+  const wk = getWeekKey(todayStr());
+  document.getElementById('goalWeekLabel').textContent = 'সপ্তাহ শুরু: ' + wk;
+  const goals = state.weeklyGoals[wk] || [{text:'',done:false},{text:'',done:false},{text:'',done:false}];
+  document.getElementById('goalInputs').innerHTML = goals.map((g,i)=>`
+    <div class="check-line" style="margin-bottom:8px">
+      <input type="checkbox" class="checkbox goalDoneChk" data-idx="${i}" ${g.done?'checked':''}>
+      <input type="text" class="goalTextInput" data-idx="${i}" value="${(g.text||'').replace(/"/g,'&quot;')}" placeholder="লক্ষ্য ${i+1}" style="border:none;background:transparent;flex:1;padding:0;font-size:13.5px;color:var(--ink);">
+    </div>`).join('');
+  renderGoalHistory(wk);
+}
+async function saveGoals(){
+  const wk = getWeekKey(todayStr());
+  const texts = document.querySelectorAll('.goalTextInput');
+  const chks = document.querySelectorAll('.goalDoneChk');
+  const goals = [];
+  texts.forEach((inp,i)=>{ goals.push({text:inp.value, done: chks[i].checked}); });
+  state.weeklyGoals[wk] = goals;
+  await persist('weeklyGoals');
+  showToast('সাপ্তাহিক লক্ষ্য সেভ হয়েছে ✅');
+  renderGoalHistory(wk);
+}
+function renderGoalHistory(currentWk){
+  const el = document.getElementById('goalHistory');
+  const weeks = Object.keys(state.weeklyGoals).filter(w=>w!==currentWk).sort().reverse().slice(0,8);
+  if(weeks.length===0){ el.innerHTML = '<div class="empty">আগের সপ্তাহের কোনো লক্ষ্য নেই</div>'; return; }
+  el.innerHTML = weeks.map(wk=>{
+    const goals = state.weeklyGoals[wk] || [];
+    const items = goals.filter(g=>g.text && g.text.trim()!=='').map(g=>`<div class="priority-item"><div class="pname">${g.done?'✅':'⬜'} ${g.text}</div></div>`).join('');
+    return `<div style="margin-bottom:14px"><div class="pill" style="background:var(--ink-soft);margin-bottom:6px">সপ্তাহ: ${wk}</div>${items || '<div class="empty">খালি</div>'}</div>`;
+  }).join('');
+}
+
+/* ---------------- RENDER: MILESTONES ---------------- */
+function renderMilestones(){
+  const today = todayStr();
+  let html = '';
+  MILESTONE_DEFS.forEach(m=>{
+    const rec = state.milestones[m.key] || {targetDate:'', done:false};
+    let statusHtml = '<span class="status-badge status-upcoming">তারিখ নেই</span>';
+    if(rec.done){ statusHtml = '<span class="status-badge status-done">সম্পন্ন ✅</span>'; }
+    else if(rec.targetDate){
+      const d = daysBetween(today, rec.targetDate);
+      statusHtml = d<0 ? '<span class="status-badge status-overdue">সময় পার হয়েছে</span>' : `<span class="status-badge status-upcoming">${d} দিন বাকি</span>`;
+    }
+    html += `<div class="milestone-row">
+      <div><strong>${m.label}</strong></div>
+      <div><input type="date" class="msDate" data-key="${m.key}" value="${rec.targetDate||''}"></div>
+      <div>${statusHtml}</div>
+      <div class="row"><input type="checkbox" class="checkbox msDone" data-key="${m.key}" ${rec.done?'checked':''}> <label style="margin:0">সম্পন্ন</label></div>
+    </div>`;
+  });
+  document.getElementById('milestoneList').innerHTML = html;
+  document.querySelectorAll('.msDate').forEach(inp=>{
+    inp.addEventListener('change', async (e)=>{
+      const key = e.target.dataset.key;
+      state.milestones[key] = state.milestones[key] || {targetDate:'',done:false};
+      state.milestones[key].targetDate = e.target.value;
+      await persist('milestones');
+      renderMilestones(); renderDashboard();
+    });
+  });
+  document.querySelectorAll('.msDone').forEach(chk=>{
+    chk.addEventListener('change', async (e)=>{
+      const key = e.target.dataset.key;
+      state.milestones[key] = state.milestones[key] || {targetDate:'',done:false};
+      state.milestones[key].done = e.target.checked;
+      await persist('milestones');
+      renderMilestones();
+    });
+  });
+}
+
+/* ---------------- RENDER: MONTHLY ---------------- */
+function renderMonthlyTab(){
+  const start = parseDate(state.settings.startDate);
+  const examRec = state.milestones['exam'];
+  const end = examRec && examRec.targetDate ? parseDate(examRec.targetDate) : addDays(start,150);
+  const months = {};
+  let cursor = new Date(start);
+  while(cursor <= end){
+    const key = cursor.getFullYear()+'-'+String(cursor.getMonth()+1).padStart(2,'0');
+    months[key] = months[key] || {label: cursor.toLocaleDateString('bn-BD',{month:'long',year:'numeric'}), total:0, done:0};
+    months[key].total++;
+    const dstr = fmtDate(cursor);
+    if(isDayComplete(state.tracker[dstr])) months[key].done++;
+    cursor = addDays(cursor,1);
+  }
+  let html = '';
+  Object.values(months).forEach(m=>{
+    const pct = m.total? Math.round(m.done/m.total*100):0;
+    html += `<div class="month-row">
+      <div class="mname">${m.label}</div>
+      <div class="bar"><div class="progress-outer"><div class="progress-inner" style="width:${pct}%"></div></div></div>
+      <div class="mpct">${pct}%</div>
+    </div>`;
+  });
+  document.getElementById('monthlyList').innerHTML = html || '<div class="empty">তথ্য নেই</div>';
+  renderDailyHeatmap();
+}
+function renderDailyHeatmap(){
+  const el = document.getElementById('dailyHeatmap');
+  if(!el) return;
+  const today = new Date();
+  const totalDays = 18*7; // ~18 weeks
+  const startDay = addDays(today, -(totalDays-1));
+  // align grid start to a Saturday so rows (Sat..Fri) line up
+  const alignBack = (startDay.getDay() - 6 + 7) % 7;
+  const gridStart = addDays(startDay, -alignBack);
+  let html = '';
+  let cursor = new Date(gridStart);
+  while(cursor <= today){
+    const dstr = fmtDate(cursor);
+    const rec = state.tracker[dstr];
+    const hours = rec ? (Number(rec.hours)||0) : 0;
+    let lvl = 0;
+    if(hours>0 && hours<=1) lvl=1;
+    else if(hours>1 && hours<=2) lvl=2;
+    else if(hours>2 && hours<=4) lvl=3;
+    else if(hours>4) lvl=4;
+    html += `<div class="heat-cell ${lvl?'heat-'+lvl:''}" title="${dstr}: ${hours?hours+' ঘণ্টা':'লগ নেই'}"></div>`;
+    cursor = addDays(cursor,1);
+  }
+  el.innerHTML = html;
+}
+
+/* ---------------- SETTINGS ---------------- */
+function renderSettingsTab(){
+  document.getElementById('setStartDate').value = state.settings.startDate;
+  document.getElementById('setGoalHours').value = state.settings.goalHours;
+  document.getElementById('reminderEnabled').checked = !!state.settings.reminderEnabled;
+  document.getElementById('reminderTime').value = state.settings.reminderTime || '20:00';
+  updateReminderStatus();
+}
+function updateReminderStatus(){
+  const el = document.getElementById('reminderStatus');
+  if(!el) return;
+  if(!('Notification' in window)){ el.textContent = 'এই ব্রাউজার নোটিফিকেশন সমর্থন করে না।'; return; }
+  if(Notification.permission==='granted') el.textContent = '✅ নোটিফিকেশনের অনুমতি দেওয়া আছে।';
+  else if(Notification.permission==='denied') el.textContent = '❌ নোটিফিকেশন ব্লক করা আছে — ব্রাউজার সেটিংস থেকে অনুমতি দিন।';
+  else el.textContent = 'নোটিফিকেশনের অনুমতি এখনো দেওয়া হয়নি — উপরের বাটনে চাপুন।';
+}
+async function saveSettings(){
+  state.settings.startDate = document.getElementById('setStartDate').value || state.settings.startDate;
+  state.settings.goalHours = document.getElementById('setGoalHours').value || state.settings.goalHours;
+  state.settings.reminderEnabled = document.getElementById('reminderEnabled').checked;
+  state.settings.reminderTime = document.getElementById('reminderTime').value || '20:00';
+  await persist('settings');
+  showToast('সেটিংস সেভ হয়েছে');
+  renderAll();
+}
+
+/* ---------------- STUDY TIMER ---------------- */
+let timerRemaining = 25*60, timerTotal = 25*60, timerHandle = null, timerRunning = false;
+function fmtTimer(sec){
+  const m = String(Math.floor(sec/60)).padStart(2,'0');
+  const s = String(sec%60).padStart(2,'0');
+  return m+':'+s;
+}
+function updateTimerDisplay(){
+  document.getElementById('timerDisplay').textContent = fmtTimer(timerRemaining);
+  const pct = timerTotal ? Math.round((1-timerRemaining/timerTotal)*100) : 0;
+  document.getElementById('timerBar').style.width = pct+'%';
+}
+function setTimerPreset(min){
+  if(timerRunning) return;
+  timerTotal = min*60; timerRemaining = min*60;
+  document.querySelectorAll('.timer-preset').forEach(b=> b.classList.toggle('active', Number(b.dataset.min)===min));
+  updateTimerDisplay();
+}
+function startTimer(){
+  if(timerRunning || timerRemaining<=0) return;
+  timerRunning = true;
+  timerHandle = setInterval(()=>{
+    timerRemaining--;
+    updateTimerDisplay();
+    if(timerRemaining<=0){ clearInterval(timerHandle); timerRunning=false; finishTimer(); }
+  }, 1000);
+}
+function pauseTimer(){
+  timerRunning = false;
+  if(timerHandle) clearInterval(timerHandle);
+}
+function resetTimer(){
+  pauseTimer();
+  timerRemaining = timerTotal;
+  updateTimerDisplay();
+}
+async function finishTimer(){
+  showToast('⏳ সেশন শেষ! সময়টা আজকের লগে যোগ হচ্ছে...');
+  if('Notification' in window && Notification.permission==='granted'){
+    new Notification('স্টাডি সেশন শেষ! 🎉', {body:'একটু বিরতি নিন, তারপর পরের সেশন শুরু করুন।'});
+  }
+  const minutesStudied = Math.round(timerTotal/60);
+  const dateStr = todayStr();
+  const rec = state.tracker[dateStr] || {eng:false,math:false,s1:false,s2:false,conf:'',hours:'',notes:'',energy:''};
+  const prevHours = Number(rec.hours)||0;
+  rec.hours = Math.round((prevHours + minutesStudied/60)*100)/100;
+  state.tracker[dateStr] = rec;
+  await persist('tracker');
+  loadTrackerForm(document.getElementById('trackDate').value);
+  renderTrackerStats();
+  renderHistoryTable();
+  renderEnergyTrend();
+  renderDailyHeatmap();
+  renderDashboard();
+  resetTimer();
+}
+
+/* ---------------- REMINDER NOTIFICATION ---------------- */
+let reminderLastFiredDate = '';
+function checkReminder(){
+  if(!state.settings.reminderEnabled) return;
+  if(!('Notification' in window) || Notification.permission!=='granted') return;
+  const now = new Date();
+  const hh = String(now.getHours()).padStart(2,'0');
+  const mm = String(now.getMinutes()).padStart(2,'0');
+  const cur = hh+':'+mm;
+  const today = todayStr();
+  if(cur===(state.settings.reminderTime||'20:00') && reminderLastFiredDate!==today){
+    reminderLastFiredDate = today;
+    new Notification('আজকের পড়া লগ করেছেন কি? 📚', {body:'BCS প্রিলিমিনারি স্টাডি প্ল্যানারে গিয়ে আজকের প্রগ্রেস লগ করুন।'});
+  }
+}
+
+/* ---------------- PRINT REPORT ---------------- */
+function printReport(){
+  const today = todayStr();
+  const streak = computeStreak();
+  const totalTopics = SUBJECTS.reduce((a,s)=>a+s.topics.length,0);
+  const doneTopics = Object.values(state.topics).filter(t=>t.done).length;
+  const totalHours = Object.values(state.tracker).reduce((a,r)=>a+(Number(r.hours)||0),0);
+  const badge = currentBadge(streak.best);
+
+  let subjectRows = '';
+  SUBJECTS.forEach(sub=>{
+    const total = sub.topics.length;
+    let done=0; sub.topics.forEach((t,idx)=>{ if(getTopicState(sub.id,idx).done) done++; });
+    const pct = total? Math.round(done/total*100):0;
+    subjectRows += `<tr><td>${sub.name}</td><td>${done}/${total}</td><td>${pct}%</td></tr>`;
+  });
+
+  let msRows = '';
+  MILESTONE_DEFS.forEach(m=>{
+    const rec = state.milestones[m.key] || {targetDate:'',done:false};
+    const status = rec.done ? 'সম্পন্ন' : (rec.targetDate ? rec.targetDate : 'তারিখ নেই');
+    msRows += `<tr><td>${m.label}</td><td>${status}</td></tr>`;
+  });
+
+  const wk = getWeekKey(today);
+  const goals = (state.weeklyGoals[wk] || []).filter(g=>g.text && g.text.trim()!=='');
+  let goalRows = goals.map(g=>`<tr><td>${g.text}</td><td>${g.done?'অর্জিত':'বাকি'}</td></tr>`).join('');
+  if(!goalRows) goalRows = '<tr><td colspan="2">এই সপ্তাহে কোনো লক্ষ্য সেট করা হয়নি</td></tr>';
+
+  document.getElementById('printArea').innerHTML = `
+    <h1>🎯 BCS প্রিলিমিনারি — প্রগ্রেস রিপোর্ট</h1>
+    <div class="pmeta">রিপোর্ট তৈরির তারিখ: ${today}</div>
+    <table>
+      <tr><th>বর্তমান স্ট্রিক</th><td>${streak.current} দিন</td></tr>
+      <tr><th>সর্বোচ্চ স্ট্রিক</th><td>${streak.best} দিন</td></tr>
+      <tr><th>বর্তমান ব্যাজ</th><td>${badge.icon} ${badge.label}</td></tr>
+      <tr><th>টপিক সম্পন্ন</th><td>${doneTopics}/${totalTopics}</td></tr>
+      <tr><th>মোট পড়ার সময়</th><td>${totalHours.toFixed(1)} ঘণ্টা</td></tr>
+    </table>
+    <h2>বিষয়ভিত্তিক অগ্রগতি</h2>
+    <table><tr><th>বিষয়</th><th>সম্পন্ন</th><th>শতকরা</th></tr>${subjectRows}</table>
+    <h2>মাইলফলক</h2>
+    <table><tr><th>মাইলফলক</th><th>অবস্থা</th></tr>${msRows}</table>
+    <h2>এই সপ্তাহের লক্ষ্য</h2>
+    <table><tr><th>লক্ষ্য</th><th>অবস্থা</th></tr>${goalRows}</table>
+  `;
+  window.print();
+}
+
+/* ---------------- EXPORT / IMPORT ---------------- */
+function exportData(){
+  const blob = new Blob([JSON.stringify(state,null,2)], {type:'application/json'});
+  const url = URL.createObjectURL(blob);
+  const a = document.createElement('a');
+  a.href = url; a.download = 'bcs-planner-backup-'+todayStr()+'.json';
+  document.body.appendChild(a); a.click(); a.remove();
+  URL.revokeObjectURL(url);
+  showToast('এক্সপোর্ট সম্পন্ন');
+}
+function importData(file){
+  const reader = new FileReader();
+  reader.onload = async (e)=>{
+    try{
+      const data = JSON.parse(e.target.result);
+      if(data.settings) state.settings = data.settings;
+      if(data.topics) state.topics = data.topics;
+      if(data.tracker) state.tracker = data.tracker;
+      if(data.milestones) state.milestones = data.milestones;
+      if(data.weeklyGoals) state.weeklyGoals = data.weeklyGoals;
+      await persist('settings'); await persist('topics'); await persist('tracker'); await persist('milestones'); await persist('weeklyGoals');
+      renderAll();
+      showToast('ইমপোর্ট সম্পন্ন ✅');
+    }catch(err){ showToast('ইমপোর্ট ব্যর্থ — ফাইলটি সঠিক কিনা দেখুন'); }
+  };
+  reader.readAsText(file);
+}
+async function resetAll(){
+  if(!confirm('আপনি কি নিশ্চিত? সব ডেটা মুছে যাবে — এই কাজ পূর্বাবস্থায় ফেরানো যাবে না।')) return;
+  state = { settings:{startDate:'2026-08-17',goalHours:3,darkMode:state.settings.darkMode,reminderEnabled:false,reminderTime:'20:00', routine: JSON.parse(JSON.stringify(DEFAULT_ROUTINE))}, topics:{}, tracker:{}, milestones:{}, weeklyGoals:{} };
+  await persist('settings'); await persist('topics'); await persist('tracker'); await persist('milestones'); await persist('weeklyGoals');
+  renderAll();
+  showToast('সব ডেটা রিসেট হয়েছে');
+}
+
+/* ---------------- THEME ---------------- */
+function applyTheme(){
+  document.documentElement.setAttribute('data-theme', state.settings.darkMode?'dark':'light');
+  document.getElementById('themeToggle').textContent = state.settings.darkMode? '☀️ লাইট মোড' : '🌙 ডার্ক মোড';
+}
+
+/* ---------------- TABS ---------------- */
+function initTabs(){
+  const btns = document.querySelectorAll('.tab-btn');
+  btns.forEach(b=>{
+    b.addEventListener('click', ()=>{
+      btns.forEach(x=>x.classList.remove('active'));
+      b.classList.add('active');
+      document.querySelectorAll('.tab-panel').forEach(p=>p.style.display='none');
+      document.getElementById('tab-'+b.dataset.tab).style.display='block';
+    });
+  });
+  btns[0].classList.add('active');
+}
+
+/* ---------------- INIT ---------------- */
+function renderAll(){
+  applyTheme();
+  renderDashboard();
+  renderRoutineTab();
+  renderTopicsTab(document.getElementById('topicSearch') ? document.getElementById('topicSearch').value : '');
+  renderTrackerTab();
+  renderGoalsTab();
+  renderMilestones();
+  renderMonthlyTab();
+  renderSettingsTab();
+}
+
+async function init(){
+  await loadState();
+  initTabs();
+  renderAll();
+
+  document.getElementById('themeToggle').addEventListener('click', async ()=>{
+    state.settings.darkMode = !state.settings.darkMode;
+    await persist('settings');
+    applyTheme();
+  });
+  document.getElementById('topicSearch').addEventListener('input', (e)=> renderTopicsTab(e.target.value));
+  document.getElementById('trackDate').addEventListener('change', (e)=> loadTrackerForm(e.target.value));
+  document.getElementById('saveTrackBtn').addEventListener('click', saveTracker);
+  document.getElementById('saveSettingsBtn').addEventListener('click', saveSettings);
+  document.getElementById('exportBtn').addEventListener('click', exportData);
+  document.getElementById('importFile').addEventListener('change', (e)=>{ if(e.target.files[0]) importData(e.target.files[0]); });
+  document.getElementById('resetBtn').addEventListener('click', resetAll);
+  document.getElementById('printBtn').addEventListener('click', printReport);
+
+  document.querySelectorAll('.energy-opt').forEach(opt=>{
+    opt.addEventListener('click', ()=>{
+      const already = opt.classList.contains('selected');
+      document.querySelectorAll('.energy-opt').forEach(o=>o.classList.remove('selected'));
+      if(!already) opt.classList.add('selected');
+    });
+  });
+
+  document.getElementById('revisionModeBtn').addEventListener('click', (e)=>{
+    revisionMode = !revisionMode;
+    e.target.classList.toggle('active', revisionMode);
+    renderTopicsTab(document.getElementById('topicSearch').value);
+  });
+
+  document.getElementById('saveGoalsBtn').addEventListener('click', saveGoals);
+
+  document.getElementById('installBtn').addEventListener('click', async ()=>{
+    if(deferredInstallPrompt){
+      deferredInstallPrompt.prompt();
+      await deferredInstallPrompt.userChoice;
+      deferredInstallPrompt = null;
+    } else {
+      showToast('ব্রাউজার মেনু থেকে "Add to Home Screen" চাপুন (Android: ⋮ মেনু, iPhone: Share বাটন)');
+    }
+  });
+
+  document.querySelectorAll('.timer-preset').forEach(btn=>{
+    btn.addEventListener('click', ()=> setTimerPreset(Number(btn.dataset.min)));
+  });
+  document.getElementById('timerStartBtn').addEventListener('click', startTimer);
+  document.getElementById('timerPauseBtn').addEventListener('click', pauseTimer);
+  document.getElementById('timerResetBtn').addEventListener('click', resetTimer);
+  setTimerPreset(25);
+  updateTimerDisplay();
+
+  document.getElementById('reminderPermBtn').addEventListener('click', async ()=>{
+    if(!('Notification' in window)){ showToast('এই ব্রাউজার নোটিফিকেশন সমর্থন করে না।'); return; }
+    await Notification.requestPermission();
+    updateReminderStatus();
+  });
+  setInterval(checkReminder, 20000);
+}
+let deferredInstallPrompt = null;
+window.addEventListener('beforeinstallprompt', (e)=>{
+  e.preventDefault();
+  deferredInstallPrompt = e;
+});
+init();
+</script>
+</body>
+</html>
